@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Kevajo – Finaliser votre commande. Remplissez vos informations de livraison et choisissez votre mode de paiement.">
+  <title>Commander – Kevajo Côte d'Ivoire</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/png" href="https://kevajo.com/wp-content/uploads/2019/11/LOGO-KEVAJO-Copie-ConvertImage-ConvertImage-1.png">
+  <style>
+    /* ── Checkout Specific ── */
+    .checkout-page { background: var(--gray-50); min-height: 100vh; }
+    .checkout-hero {
+      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy-mid) 100%);
+      padding: 32px 0 24px; text-align: center; color: #fff;
+    }
+    .checkout-hero .logo-text { font-family: 'Poppins', sans-serif; font-size: 24px; font-weight: 800; color: var(--primary); display: inline-block; margin-bottom: 4px; }
+    .checkout-hero h1 { font-size: 18px; color: rgba(255,255,255,.75); font-weight: 400; }
+    .checkout-steps {
+      display: flex; align-items: center; justify-content: center; gap: 0;
+      margin-top: 20px; padding: 0 20px;
+    }
+    .step {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 16px; border-radius: 30px;
+      font-size: 13px; font-weight: 600; color: rgba(255,255,255,.5);
+      transition: all var(--transition);
+    }
+    .step.active { background: var(--primary); color: #fff; }
+    .step.done { color: var(--primary-light); }
+    .step-num { width: 22px; height: 22px; border-radius: 50%; border: 2px solid currentColor; display: flex; align-items: center; justify-content: center; font-size: 11px; }
+    .step.active .step-num, .step.done .step-num { background: rgba(255,255,255,.2); border-color: transparent; }
+    .step-divider { width: 40px; height: 1px; background: rgba(255,255,255,.2); }
+
+    /* Layout */
+    .checkout-layout {
+      display: grid; grid-template-columns: 1fr 380px; gap: 28px;
+      max-width: 1100px; margin: 0 auto; padding: 36px 20px 60px;
+    }
+    /* Form */
+    .checkout-card {
+      background: #fff; border-radius: var(--radius-xl); padding: 32px;
+      box-shadow: var(--shadow); margin-bottom: 20px;
+    }
+    .card-title { font-size: 17px; font-weight: 700; color: var(--navy); margin-bottom: 22px; display: flex; align-items: center; gap: 10px; }
+    .card-title-icon { width: 34px; height: 34px; border-radius: 10px; background: rgba(247,89,22,.1); color: var(--primary); display: flex; align-items: center; justify-content: center; }
+    .card-title-icon svg { width: 18px; height: 18px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+    .form-group label { font-size: 13px; font-weight: 600; color: var(--gray-600); }
+    .form-group .required { color: var(--primary); }
+    .form-control {
+      height: 48px; border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius); padding: 0 16px;
+      font-size: 14.5px; color: var(--text); background: #fff;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(247,89,22,.1); outline: none; }
+    .form-control.error { border-color: #ef4444; }
+    .form-control::placeholder { color: var(--gray-400); }
+    .form-control-lg { height: 56px; font-size: 15px; }
+    textarea.form-control { height: 100px; padding: 12px 16px; resize: vertical; }
+    select.form-control { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236b7280'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; background-size: 16px; padding-right: 40px; }
+    .field-help { font-size: 12px; color: var(--text-light); margin-top: 2px; }
+    .field-error { font-size: 12px; color: #ef4444; margin-top: 2px; display: none; }
+    .form-group.has-error .field-error { display: block; }
+    .form-group.has-error .form-control { border-color: #ef4444; }
+
+    /* Payment methods */
+    .payment-options { display: flex; flex-direction: column; gap: 12px; }
+    .payment-option { position: relative; }
+    .payment-option input[type="radio"] { position: absolute; opacity: 0; }
+    .payment-label {
+      display: flex; align-items: center; gap: 14px;
+      padding: 16px 18px; border: 2px solid var(--gray-200);
+      border-radius: var(--radius-lg); cursor: pointer;
+      transition: all var(--transition);
+    }
+    .payment-option input:checked + .payment-label { border-color: var(--primary); background: rgba(247,89,22,.04); }
+    .payment-icon { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; background: var(--gray-100); flex-shrink: 0; }
+    .payment-name { font-size: 14.5px; font-weight: 700; color: var(--navy); }
+    .payment-desc { font-size: 12.5px; color: var(--text-light); margin-top: 2px; }
+    .payment-radio { width: 18px; height: 18px; border: 2px solid var(--gray-300); border-radius: 50%; margin-left: auto; flex-shrink: 0; position: relative; }
+    .payment-option input:checked + .payment-label .payment-radio { border-color: var(--primary); background: var(--primary); }
+    .payment-option input:checked + .payment-label .payment-radio::after { content: ''; position: absolute; width: 6px; height: 6px; background: #fff; border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+    .payment-sub-form { display: none; padding: 14px 16px; background: var(--gray-50); border-radius: 0 0 var(--radius) var(--radius); border: 1.5px solid var(--gray-200); border-top: none; }
+    .payment-option.active .payment-sub-form { display: block; }
+
+    /* Order summary */
+    .order-summary { position: sticky; top: 90px; }
+    .summary-card { background: #fff; border-radius: var(--radius-xl); padding: 28px; box-shadow: var(--shadow); }
+    .summary-title { font-size: 17px; font-weight: 700; color: var(--navy); margin-bottom: 20px; }
+    .summary-items { display: flex; flex-direction: column; gap: 14px; margin-bottom: 20px; max-height: 320px; overflow-y: auto; }
+    .summary-item { display: flex; gap: 12px; }
+    .summary-item-img { width: 60px; height: 60px; border-radius: 8px; object-fit: cover; flex-shrink: 0; border: 1.5px solid var(--gray-200); }
+    .summary-item-info { flex: 1; min-width: 0; }
+    .summary-item-name { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .summary-item-qty { font-size: 12px; color: var(--text-light); }
+    .summary-item-price { font-size: 14px; font-weight: 700; color: var(--primary); flex-shrink: 0; }
+    .summary-divider { height: 1px; background: var(--gray-200); margin: 16px 0; }
+    .summary-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 14px; }
+    .summary-row span:first-child { color: var(--text-light); }
+    .summary-row .discount { color: var(--success); font-weight: 600; }
+    .summary-total { display: flex; justify-content: space-between; align-items: center; padding-top: 14px; }
+    .summary-total-label { font-size: 15px; font-weight: 700; color: var(--navy); }
+    .summary-total-price { font-size: 24px; font-weight: 800; color: var(--primary); }
+    .summary-note { font-size: 12px; color: var(--text-light); margin-top: 6px; text-align: right; }
+    .btn-place-order {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      width: 100%; padding: 16px; border-radius: var(--radius-lg); margin-top: 20px;
+      background: var(--primary); color: #fff;
+      font-size: 16px; font-weight: 800; letter-spacing: .3px;
+      transition: all var(--transition); cursor: pointer; border: none;
+    }
+    .btn-place-order:hover { background: var(--primary-dark); transform: translateY(-2px); box-shadow: 0 8px 28px rgba(247,89,22,.45); }
+    .btn-place-order:active { transform: translateY(0); }
+    .btn-place-order svg { width: 20px; height: 20px; }
+    .btn-place-order.loading { opacity: .75; pointer-events: none; }
+    .security-badges { display: flex; gap: 10px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
+    .security-badge { display: flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--text-light); }
+    .security-badge svg { width: 14px; height: 14px; color: var(--success); }
+    .promo-box { display: flex; gap: 8px; margin-top: 16px; }
+    .promo-box input { flex: 1; height: 42px; border: 1.5px solid var(--gray-200); border-radius: 8px; padding: 0 14px; font-size: 13.5px; }
+    .promo-box input:focus { border-color: var(--primary); outline: none; }
+    .promo-box button { padding: 0 18px; border-radius: 8px; background: var(--navy); color: #fff; font-size: 13px; font-weight: 600; transition: background var(--transition); cursor: pointer; border: none; }
+    .promo-box button:hover { background: var(--primary); }
+
+    /* Success modal */
+    .success-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,.7);
+      z-index: 5000; display: flex; align-items: center; justify-content: center;
+      padding: 20px; opacity: 0; visibility: hidden; transition: all .3s ease;
+    }
+    .success-overlay.show { opacity: 1; visibility: visible; }
+    .success-modal {
+      background: #fff; border-radius: var(--radius-xl); padding: 50px 40px;
+      max-width: 480px; width: 100%; text-align: center;
+      transform: scale(.9); transition: transform .3s ease;
+    }
+    .success-overlay.show .success-modal { transform: scale(1); }
+    .success-icon { width: 80px; height: 80px; border-radius: 50%; background: rgba(16,185,129,.1); color: var(--success); display: flex; align-items: center; justify-content: center; margin: 0 auto 22px; }
+    .success-icon svg { width: 40px; height: 40px; }
+    .success-title { font-family: 'Poppins', sans-serif; font-size: 26px; font-weight: 800; color: var(--navy); margin-bottom: 12px; }
+    .success-sub { color: var(--text-light); font-size: 15px; line-height: 1.7; margin-bottom: 28px; }
+    .success-order-num { background: var(--gray-100); border-radius: var(--radius); padding: 14px 20px; font-size: 13px; color: var(--text-light); margin-bottom: 28px; }
+    .success-order-num strong { color: var(--navy); font-size: 18px; display: block; }
+    .btn-back-home { display: inline-flex; align-items: center; gap: 8px; background: var(--primary); color: #fff; padding: 14px 32px; border-radius: 30px; font-weight: 700; font-size: 15px; transition: all var(--transition); }
+    .btn-back-home:hover { background: var(--primary-dark); transform: translateY(-2px); }
+    .empty-cart-checkout { grid-column: 1 / -1; text-align: center; padding: 80px 20px; color: var(--text-light); }
+    .empty-cart-checkout svg { width: 64px; height: 64px; opacity: .35; margin: 0 auto 16px; }
+    .empty-cart-checkout h2 { font-size: 22px; color: var(--navy); margin-bottom: 8px; }
+
+    @media(max-width: 900px) {
+      .checkout-layout { grid-template-columns: 1fr; }
+      .order-summary { position: static; }
+    }
+    @media(max-width: 600px) {
+      .checkout-card { padding: 20px; }
+      .form-row { grid-template-columns: 1fr; }
+      .checkout-steps { gap: 4px; }
+      .step-divider { width: 20px; }
+      .step span:last-child { display: none; }
+    }
+  </style>
+</head>
+<body class="checkout-page">
+
+<!-- ═══════════════════════════════════════════════════
+     HEADER CHECKOUT
+══════════════════════════════════════════════════════ -->
+<div class="checkout-hero">
+  <a href="index.html" class="logo-text">Kevajo</a>
+  <h1>Finaliser votre commande</h1>
+  <div class="checkout-steps">
+    <div class="step done" id="step-1">
+      <div class="step-num">✓</div>
+      <span>Panier</span>
+    </div>
+    <div class="step-divider"></div>
+    <div class="step active" id="step-2">
+      <div class="step-num">2</div>
+      <span>Livraison</span>
+    </div>
+    <div class="step-divider"></div>
+    <div class="step" id="step-3">
+      <div class="step-num">3</div>
+      <span>Paiement</span>
+    </div>
+    <div class="step-divider"></div>
+    <div class="step" id="step-4">
+      <div class="step-num">4</div>
+      <span>Confirmation</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     CHECKOUT LAYOUT
+══════════════════════════════════════════════════════ -->
+<div class="container" id="checkout-container">
+  <div class="checkout-layout" id="checkout-layout">
+
+    <!-- ── FORMULAIRE ── -->
+    <div id="checkout-form-col">
+
+      <!-- Informations personnelles -->
+      <div class="checkout-card">
+        <div class="card-title">
+          <div class="card-title-icon">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+          </div>
+          Informations personnelles
+        </div>
+        <div class="form-row">
+          <div class="form-group" id="fg-firstname">
+            <label for="firstname">Prénom <span class="required">*</span></label>
+            <input type="text" id="firstname" class="form-control" placeholder="Jean" autocomplete="given-name" required>
+            <span class="field-error">Ce champ est requis.</span>
+          </div>
+          <div class="form-group" id="fg-lastname">
+            <label for="lastname">Nom <span class="required">*</span></label>
+            <input type="text" id="lastname" class="form-control" placeholder="Kouassi" autocomplete="family-name" required>
+            <span class="field-error">Ce champ est requis.</span>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group" id="fg-phone">
+            <label for="phone">Téléphone <span class="required">*</span></label>
+            <input type="tel" id="phone" class="form-control" placeholder="07 00 00 00 00" autocomplete="tel" required>
+            <span class="field-help">Numéro pour contact & paiement mobile</span>
+            <span class="field-error">Veuillez entrer un numéro valide.</span>
+          </div>
+          <div class="form-group" id="fg-email">
+            <label for="email">Email <span style="color:var(--text-light);font-weight:400">(optionnel)</span></label>
+            <input type="email" id="email" class="form-control" placeholder="jean@example.com" autocomplete="email">
+            <span class="field-help">Pour recevoir votre confirmation de commande</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Adresse de livraison -->
+      <div class="checkout-card">
+        <div class="card-title">
+          <div class="card-title-icon">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          </div>
+          Adresse de livraison
+        </div>
+        <div class="form-group" id="fg-city">
+          <label for="city">Ville <span class="required">*</span></label>
+          <select id="city" class="form-control" required>
+            <option value="">-- Sélectionnez votre ville --</option>
+            <option value="abidjan-cocody">Abidjan – Cocody</option>
+            <option value="abidjan-plateau">Abidjan – Plateau</option>
+            <option value="abidjan-yopougon">Abidjan – Yopougon</option>
+            <option value="abidjan-marcory">Abidjan – Marcory</option>
+            <option value="abidjan-treichville">Abidjan – Treichville</option>
+            <option value="abidjan-abobo">Abidjan – Abobo</option>
+            <option value="abidjan-adjame">Abidjan – Adjamé</option>
+            <option value="abidjan-bingerville">Abidjan – Bingerville</option>
+            <option value="abidjan-port-bouet">Abidjan – Port Bouët</option>
+            <option value="bouake">Bouaké</option>
+            <option value="yamoussoukro">Yamoussoukro</option>
+            <option value="san-pedro">San-Pédro</option>
+            <option value="daloa">Daloa</option>
+            <option value="korhogo">Korhogo</option>
+            <option value="man">Man</option>
+            <option value="gagnoa">Gagnoa</option>
+            <option value="abengourou">Abengourou</option>
+            <option value="autre">Autre ville</option>
+          </select>
+          <span class="field-error">Veuillez sélectionner une ville.</span>
+        </div>
+        <div class="form-group" id="fg-address">
+          <label for="address">Adresse complète <span class="required">*</span></label>
+          <input type="text" id="address" class="form-control" placeholder="Ex: Rue des Jardins, Riviera 3, Villa 22" autocomplete="street-address" required>
+          <span class="field-help">Quartier, rue, numéro de maison ou repère</span>
+          <span class="field-error">Veuillez entrer votre adresse.</span>
+        </div>
+        <div class="form-group">
+          <label for="address-notes">Instructions supplémentaires</label>
+          <textarea id="address-notes" class="form-control" placeholder="Ex: Sonner au portail rouge, appeler 10 min avant l'arrivée…"></textarea>
+        </div>
+
+        <!-- Livraison info -->
+        <div style="background:rgba(247,89,22,.06);border:1.5px solid rgba(247,89,22,.2);border-radius:var(--radius);padding:14px 16px;display:flex;gap:12px;align-items:flex-start">
+          <span style="font-size:22px;flex-shrink:0">🚚</span>
+          <div>
+            <div style="font-size:14px;font-weight:700;color:var(--navy);margin-bottom:4px">Livraison estimée : 2 à 3 jours ouvrables</div>
+            <div style="font-size:13px;color:var(--text-light)">Pour Abidjan. Les autres villes peuvent nécessiter 3 à 5 jours. Vous serez contacté par téléphone avant la livraison.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode de paiement -->
+      <div class="checkout-card">
+        <div class="card-title">
+          <div class="card-title-icon">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+          </div>
+          Mode de paiement
+        </div>
+        <div class="payment-options" id="payment-options">
+
+          <div class="payment-option" id="pm-delivery">
+            <input type="radio" name="payment" id="pay-delivery" value="delivery" checked>
+            <label class="payment-label" for="pay-delivery" onclick="selectPayment('delivery')">
+              <div class="payment-icon">🏠</div>
+              <div>
+                <div class="payment-name">Paiement à la livraison</div>
+                <div class="payment-desc">Payez en espèces lorsque vous recevez votre commande</div>
+              </div>
+              <div class="payment-radio"></div>
+            </label>
+          </div>
+
+          <div class="payment-option" id="pm-orange">
+            <input type="radio" name="payment" id="pay-orange" value="orange">
+            <label class="payment-label" for="pay-orange" onclick="selectPayment('orange')">
+              <div class="payment-icon">🟠</div>
+              <div>
+                <div class="payment-name">Orange Money</div>
+                <div class="payment-desc">Paiement Mobile Money Orange CI</div>
+              </div>
+              <div class="payment-radio"></div>
+            </label>
+            <div class="payment-sub-form">
+              <div class="form-group" style="margin-bottom:0">
+                <label style="font-size:13px;font-weight:600;color:var(--gray-600);margin-bottom:6px;display:block">Numéro Orange Money</label>
+                <input type="tel" id="orange-number" class="form-control" placeholder="07 XX XX XX XX" style="height:44px">
+              </div>
+            </div>
+          </div>
+
+          <div class="payment-option" id="pm-wave">
+            <input type="radio" name="payment" id="pay-wave" value="wave">
+            <label class="payment-label" for="pay-wave" onclick="selectPayment('wave')">
+              <div class="payment-icon">🔵</div>
+              <div>
+                <div class="payment-name">Wave</div>
+                <div class="payment-desc">Paiement via l'application Wave</div>
+              </div>
+              <div class="payment-radio"></div>
+            </label>
+            <div class="payment-sub-form">
+              <div class="form-group" style="margin-bottom:0">
+                <label style="font-size:13px;font-weight:600;color:var(--gray-600);margin-bottom:6px;display:block">Numéro Wave</label>
+                <input type="tel" id="wave-number" class="form-control" placeholder="01 XX XX XX XX" style="height:44px">
+              </div>
+            </div>
+          </div>
+
+          <div class="payment-option" id="pm-mtn">
+            <input type="radio" name="payment" id="pay-mtn" value="mtn">
+            <label class="payment-label" for="pay-mtn" onclick="selectPayment('mtn')">
+              <div class="payment-icon">🟡</div>
+              <div>
+                <div class="payment-name">MTN Mobile Money</div>
+                <div class="payment-desc">Paiement MoMo MTN CI</div>
+              </div>
+              <div class="payment-radio"></div>
+            </label>
+            <div class="payment-sub-form">
+              <div class="form-group" style="margin-bottom:0">
+                <label style="font-size:13px;font-weight:600;color:var(--gray-600);margin-bottom:6px;display:block">Numéro MTN MoMo</label>
+                <input type="tel" id="mtn-number" class="form-control" placeholder="05 XX XX XX XX" style="height:44px">
+              </div>
+            </div>
+          </div>
+
+          <div class="payment-option" id="pm-card">
+            <input type="radio" name="payment" id="pay-card" value="card">
+            <label class="payment-label" for="pay-card" onclick="selectPayment('card')">
+              <div class="payment-icon">💳</div>
+              <div>
+                <div class="payment-name">Carte Bancaire</div>
+                <div class="payment-desc">Visa, Mastercard – Paiement sécurisé SSL</div>
+              </div>
+              <div class="payment-radio"></div>
+            </label>
+            <div class="payment-sub-form">
+              <div class="form-group">
+                <label style="font-size:13px;font-weight:600;color:var(--gray-600);margin-bottom:6px;display:block">Numéro de carte</label>
+                <input type="text" id="card-number" class="form-control" placeholder="1234 5678 9012 3456" maxlength="19" style="height:44px">
+              </div>
+              <div class="form-row">
+                <div class="form-group" style="margin-bottom:0">
+                  <label style="font-size:13px;font-weight:600;color:var(--gray-600);margin-bottom:6px;display:block">Date d'expiration</label>
+                  <input type="text" id="card-expiry" class="form-control" placeholder="MM / AA" maxlength="7" style="height:44px">
+                </div>
+                <div class="form-group" style="margin-bottom:0">
+                  <label style="font-size:13px;font-weight:600;color:var(--gray-600);margin-bottom:6px;display:block">CVV</label>
+                  <input type="text" id="card-cvv" class="form-control" placeholder="123" maxlength="4" style="height:44px">
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Terms -->
+      <div class="checkout-card" style="padding:20px 28px">
+        <label style="display:flex;align-items:flex-start;gap:12px;cursor:pointer">
+          <input type="checkbox" id="terms-check" style="margin-top:3px;width:16px;height:16px;accent-color:var(--primary)">
+          <span style="font-size:13.5px;color:var(--text-light);line-height:1.6">
+            J'accepte les <a href="#" style="color:var(--primary);font-weight:600">conditions générales de vente</a> et la
+            <a href="#" style="color:var(--primary);font-weight:600">politique de confidentialité</a> de Kevajo.
+          </span>
+        </label>
+      </div>
+
+    </div>
+
+    <!-- ── RÉSUMÉ DE COMMANDE ── -->
+    <div class="order-summary">
+      <div class="summary-card">
+        <div class="summary-title">📦 Résumé de commande</div>
+
+        <!-- Items -->
+        <div class="summary-items" id="summary-items">
+          <div style="color:var(--text-light);font-size:13.5px;text-align:center;padding:20px 0">Votre panier est vide</div>
+        </div>
+
+        <!-- Code promo -->
+        <div class="promo-box">
+          <input type="text" id="promo-input" placeholder="Code promo" aria-label="Code promo">
+          <button onclick="applyPromo()">Appliquer</button>
+        </div>
+        <div id="promo-msg" style="font-size:12.5px;margin-top:6px;display:none"></div>
+
+        <div class="summary-divider"></div>
+
+        <!-- Totals -->
+        <div class="summary-row">
+          <span>Sous-total</span>
+          <span id="sum-subtotal">0 CFA</span>
+        </div>
+        <div class="summary-row" id="sum-discount-row" style="display:none">
+          <span>Réduction <span id="promo-code-label" style="font-size:11px;background:rgba(16,185,129,.1);color:var(--success);padding:1px 6px;border-radius:4px"></span></span>
+          <span class="discount" id="sum-discount">-0 CFA</span>
+        </div>
+        <div class="summary-row">
+          <span>Livraison</span>
+          <span id="sum-shipping" style="color:var(--success);font-weight:600">🎁 Gratuite</span>
+        </div>
+
+        <div class="summary-divider"></div>
+        <div class="summary-total">
+          <span class="summary-total-label">Total à payer</span>
+          <span class="summary-total-price" id="sum-total">0 CFA</span>
+        </div>
+        <p class="summary-note">TVA incluse</p>
+
+        <!-- Place order -->
+        <button class="btn-place-order" id="btn-place-order" onclick="placeOrder()">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Confirmer la commande
+        </button>
+
+        <!-- Security -->
+        <div class="security-badges">
+          <div class="security-badge">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            Paiement sécurisé
+          </div>
+          <div class="security-badge">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+            Données protégées
+          </div>
+          <div class="security-badge">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            Retours 14 jours
+          </div>
+        </div>
+
+        <!-- Back link -->
+        <div style="text-align:center;margin-top:16px">
+          <a href="index.html" style="font-size:13px;color:var(--text-light);display:inline-flex;align-items:center;gap:4px">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="14" height="14"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            Retour à la boutique
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     SUCCESS MODAL
+══════════════════════════════════════════════════════ -->
+<div class="success-overlay" id="success-overlay">
+  <div class="success-modal">
+    <div class="success-icon">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+    </div>
+    <h2 class="success-title">Commande confirmée ! 🎉</h2>
+    <p class="success-sub">Merci pour votre commande. Notre équipe vous contactera très prochainement pour confirmer la livraison.</p>
+    <div class="success-order-num">
+      Numéro de commande
+      <strong id="order-number">#KVJ-000000</strong>
+    </div>
+    <div style="background:rgba(247,89,22,.06);border:1.5px solid rgba(247,89,22,.2);border-radius:var(--radius);padding:14px;font-size:13.5px;color:var(--text-light);margin-bottom:24px;text-align:left">
+      📞 Vous serez contacté sous <strong style="color:var(--navy)">24h</strong> pour la confirmation et la livraison.<br>
+      💬 Pour toute question, appelez le <a href="tel:+2250708001212" style="color:var(--primary);font-weight:700">+225 07 08 00 12 12</a>.
+    </div>
+    <a href="index.html" class="btn-back-home">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="18" height="18"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+      Retour à la boutique
+    </a>
+  </div>
+</div>
+
+<script>
+  // ── Récupérer les données depuis app.js ──
+  // Les produits et le panier sont injectés ici sans dépendance externe
+
+  const PRODUCTS_DATA = [
+    { id:1, name:"Fossil Montre Grant Homme – Chronographe Quartz Cuir", price:169000, image:"https://kevajo.com/wp-content/uploads/2022/09/51CyYMcxgLS_AC_SX466_-600x498.jpg" },
+    { id:2, name:"FOSSIL Coachman Homme – Chronographe Acier Inoxydable 45mm", price:169000, image:"https://kevajo.com/wp-content/uploads/2022/09/Nouveau-projet6-600x498.jpg" },
+    { id:3, name:"Fossil Grant Homme – Quartz Bracelet Cuir & Acier", price:169000, image:"https://kevajo.com/wp-content/uploads/2022/07/61wsYmTJOKL._AC_SY500_-600x498.jpg" },
+    { id:4, name:"Casio G-Shock Homme – Résistant aux Chocs & Étanche", price:89000, image:"https://kevajo.com/wp-content/uploads/2022/09/Nouveau-projet6-600x498.jpg" },
+    { id:5, name:"Michael Kors Parker Femme – Bracelet en Acier Rosé", price:145000, image:"https://kevajo.com/wp-content/uploads/2022/07/61omlTzpFYL._AC_SY500_-600x498.jpg" },
+    { id:6, name:"Seiko Femme – Quartz Cadran Blanc Bracelet Cuir", price:78000, image:"https://kevajo.com/wp-content/uploads/2022/09/51CyYMcxgLS_AC_SX466_-600x498.jpg" },
+    { id:7, name:"Puma Phase – Sac à Dos Unisexe Noir", price:22000, image:"https://kevajo.com/wp-content/uploads/2022/06/Nouveau-projet3-600x498.jpg" },
+    { id:8, name:"Adidas Classic – Sac à Dos Femme Rose Poudré", price:19500, image:"https://kevajo.com/wp-content/uploads/2022/06/71E9dnR2KDL._AC_SL1500_-600x498.jpg" },
+    { id:9, name:"Samsonite Valise 4 Roues – Cabine 55 cm", price:115000, image:"https://kevajo.com/wp-content/uploads/2022/09/Nouveau-projet6-600x498.jpg" },
+    { id:10, name:"Polo Ralph Lauren – T-Shirt Homme Classic Fit Blanc", price:32000, image:"https://kevajo.com/wp-content/uploads/2022/07/61omlTzpFYL._AC_SY500_-600x498.jpg" },
+    { id:11, name:"Nike Air Max 270 – Chaussures Running Homme", price:98000, image:"https://kevajo.com/wp-content/uploads/2022/06/Nouveau-projet3-600x498.jpg" },
+    { id:12, name:"Lacoste Polo Homme – Coton Piqué Manches Courtes", price:45000, image:"https://kevajo.com/wp-content/uploads/2022/09/Nouveau-projet6-600x498.jpg" },
+    { id:13, name:"Zara – Robe Midi Fleurie Femme Été 2025", price:28000, image:"https://kevajo.com/wp-content/uploads/2022/07/61wsYmTJOKL._AC_SY500_-600x498.jpg" },
+    { id:14, name:"Guess – Sac à Main Femme Cuir Camel", price:65000, image:"https://kevajo.com/wp-content/uploads/2022/06/71E9dnR2KDL._AC_SL1500_-600x498.jpg" },
+    { id:15, name:"Nike Air Force 1 Femme – Blanc/Rose Gold", price:85000, image:"https://kevajo.com/wp-content/uploads/2022/09/51CyYMcxgLS_AC_SX466_-600x498.jpg" },
+    { id:16, name:"Samsung TV 32\" LED Smart TV – Résolution Full HD", price:189000, image:"https://kevajo.com/wp-content/uploads/2025/10/BON-PLAN-TV-32-POUCES.jpg" },
+    { id:17, name:"LG Réfrigérateur Double Porte 380L – No Frost", price:420000, image:"https://kevajo.com/wp-content/uploads/2025/12/Plan-de-travail-1-copie-2.jpg" },
+    { id:18, name:"Tefal – Fer à Repasser Vapeur 2800W Anti-Calcaire", price:38000, image:"https://kevajo.com/wp-content/uploads/2022/09/Nouveau-projet6-600x498.jpg" },
+    { id:19, name:"Hisense Climatiseur 1.5CV Inverter – Froid/Chaud", price:295000, image:"https://kevajo.com/wp-content/uploads/2025/10/BON-PLAN-TV-32-POUCES.jpg" },
+    { id:20, name:"Chicco – Poussette Trio Urban Plus Grise", price:185000, image:"https://kevajo.com/wp-content/uploads/2025/09/banner-bb.jpg" },
+    { id:21, name:"Pampers – Couches Premium Protection T4 x174", price:24500, image:"https://kevajo.com/wp-content/uploads/2025/09/banner-bb.jpg" },
+    { id:22, name:"Philips Avent – Stérilisateur Électrique Vapeur 6 Biberons", price:58000, image:"https://kevajo.com/wp-content/uploads/2025/09/banner-bb.jpg" },
+    { id:23, name:"Sony WH-1000XM5 – Casque Bluetooth Réducteur de Bruit", price:245000, image:"https://kevajo.com/wp-content/uploads/2022/09/Nouveau-projet6-600x498.jpg" },
+    { id:24, name:"Apple AirPods Pro 2 – Écouteurs Sans Fil avec ANC", price:189000, image:"https://kevajo.com/wp-content/uploads/2022/09/51CyYMcxgLS_AC_SX466_-600x498.jpg" },
+    { id:25, name:"Xiaomi Mi Band 8 – Bracelet Connecté Sport Fitness", price:25000, image:"https://kevajo.com/wp-content/uploads/2022/07/61omlTzpFYL._AC_SY500_-600x498.jpg" },
+    { id:26, name:"Anker PowerCore 20000mAh – Batterie Externe 2 Ports USB", price:22000, image:"https://kevajo.com/wp-content/uploads/2022/06/Nouveau-projet3-600x498.jpg" },
+    { id:27, name:"Ray-Ban Wayfarer – Lunettes de Soleil Classiques", price:76000, image:"https://kevajo.com/wp-content/uploads/2022/07/61wsYmTJOKL._AC_SY500_-600x498.jpg" },
+    { id:28, name:"Parfum Homme – Hugo Boss Bottled EDT 100ml", price:88000, image:"https://kevajo.com/wp-content/uploads/2022/09/Nouveau-projet6-600x498.jpg" }
+  ];
+
+  let cart = JSON.parse(localStorage.getItem('kevajo_cart') || '[]');
+  let promoApplied = false;
+  let promoDiscount = 0;
+  let selectedPayment = 'delivery';
+
+  function fmt(n) { return n.toLocaleString('fr-FR') + ' CFA'; }
+
+  function getSubtotal() {
+    return cart.reduce((s, item) => {
+      const p = PRODUCTS_DATA.find(pr => pr.id === item.id);
+      return s + (p ? p.price * item.qty : 0);
+    }, 0);
+  }
+
+  function renderSummary() {
+    const items = document.getElementById('summary-items');
+    const subEl = document.getElementById('sum-subtotal');
+    const totalEl = document.getElementById('sum-total');
+    const discRow = document.getElementById('sum-discount-row');
+    const discEl = document.getElementById('sum-discount');
+
+    if (!items) return;
+
+    if (cart.length === 0) {
+      items.innerHTML = '<div style="color:var(--text-light);font-size:13.5px;text-align:center;padding:20px 0">Votre panier est vide.<br><a href="index.html" style="color:var(--primary);font-weight:600">← Retour à la boutique</a></div>';
+      if (subEl) subEl.textContent = fmt(0);
+      if (totalEl) totalEl.textContent = fmt(0);
+      return;
+    }
+
+    items.innerHTML = cart.map(item => {
+      const p = PRODUCTS_DATA.find(pr => pr.id === item.id);
+      if (!p) return '';
+      return `
+        <div class="summary-item">
+          <img class="summary-item-img" src="${p.image}" alt="${p.name}" onerror="this.src='https://placehold.co/60x60?text=K'">
+          <div class="summary-item-info">
+            <div class="summary-item-name">${p.name}</div>
+            <div class="summary-item-qty">Qté : ${item.qty}</div>
+          </div>
+          <div class="summary-item-price">${fmt(p.price * item.qty)}</div>
+        </div>`;
+    }).join('');
+
+    const sub = getSubtotal();
+    if (subEl) subEl.textContent = fmt(sub);
+
+    if (promoApplied && promoDiscount > 0) {
+      discRow.style.display = 'flex';
+      discEl.textContent = '-' + fmt(promoDiscount);
+    } else {
+      discRow.style.display = 'none';
+    }
+
+    const total = Math.max(0, sub - promoDiscount);
+    if (totalEl) totalEl.textContent = fmt(total);
+  }
+
+  const PROMO_CODES = {
+    'KEVAJO10': 0.10,
+    'BIENVENUE': 0.15,
+    'ABIDJAN5': 0.05,
+    'DUBAI20': 0.20
+  };
+
+  function applyPromo() {
+    const input = document.getElementById('promo-input');
+    const msg = document.getElementById('promo-msg');
+    const code = (input.value || '').trim().toUpperCase();
+    if (!code) return;
+
+    if (PROMO_CODES[code]) {
+      const pct = PROMO_CODES[code];
+      promoDiscount = Math.round(getSubtotal() * pct);
+      promoApplied = true;
+      document.getElementById('promo-code-label').textContent = code;
+      msg.style.display = 'block';
+      msg.style.color = 'var(--success)';
+      msg.textContent = `✓ Code "${code}" appliqué ! Réduction de ${Math.round(pct * 100)}%`;
+      input.disabled = true;
+      renderSummary();
+    } else {
+      msg.style.display = 'block';
+      msg.style.color = '#ef4444';
+      msg.textContent = `✗ Code "${code}" invalide ou expiré.`;
+    }
+  }
+
+  function selectPayment(type) {
+    selectedPayment = type;
+    document.querySelectorAll('.payment-option').forEach(el => el.classList.remove('active'));
+    document.getElementById('pm-' + type)?.classList.add('active');
+  }
+
+  function validateForm() {
+    let ok = true;
+    const required = [
+      { id: 'firstname', fg: 'fg-firstname' },
+      { id: 'lastname',  fg: 'fg-lastname'  },
+      { id: 'phone',     fg: 'fg-phone'     },
+      { id: 'city',      fg: 'fg-city'      },
+      { id: 'address',   fg: 'fg-address'   }
+    ];
+    required.forEach(f => {
+      const el = document.getElementById(f.id);
+      const fg = document.getElementById(f.fg);
+      if (!el || !fg) return;
+      if (!el.value.trim()) { fg.classList.add('has-error'); ok = false; }
+      else fg.classList.remove('has-error');
+    });
+    if (!document.getElementById('terms-check')?.checked) {
+      alert('Veuillez accepter les conditions générales de vente pour continuer.');
+      ok = false;
+    }
+    if (cart.length === 0) {
+      alert('Votre panier est vide. Ajoutez des produits avant de commander.');
+      ok = false;
+    }
+    return ok;
+  }
+
+  function placeOrder() {
+    if (!validateForm()) return;
+    const btn = document.getElementById('btn-place-order');
+    btn.classList.add('loading');
+    btn.innerHTML = '<svg class="spin" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" stroke-linecap="round" stroke-width="2"/></svg> Traitement en cours…';
+
+    setTimeout(() => {
+      // Générer numéro de commande
+      const orderNum = '#KVJ-' + Math.floor(100000 + Math.random() * 900000);
+      document.getElementById('order-number').textContent = orderNum;
+
+      // Vider le panier
+      localStorage.removeItem('kevajo_cart');
+      cart = [];
+
+      // Afficher succès
+      document.getElementById('success-overlay').classList.add('show');
+      document.body.style.overflow = 'hidden';
+
+      // Avancer l'indicateur d'étapes
+      document.getElementById('step-2').className = 'step done';
+      document.getElementById('step-3').className = 'step done';
+      document.getElementById('step-4').className = 'step active';
+    }, 1800);
+  }
+
+  // Format card number
+  document.addEventListener('DOMContentLoaded', () => {
+    renderSummary();
+    selectPayment('delivery');
+
+    const cardNum = document.getElementById('card-number');
+    if (cardNum) {
+      cardNum.addEventListener('input', e => {
+        let v = e.target.value.replace(/\D/g, '').substring(0, 16);
+        e.target.value = v.replace(/(.{4})/g, '$1 ').trim();
+      });
+    }
+    const cardExp = document.getElementById('card-expiry');
+    if (cardExp) {
+      cardExp.addEventListener('input', e => {
+        let v = e.target.value.replace(/\D/g, '').substring(0, 4);
+        if (v.length >= 2) v = v.substring(0,2) + ' / ' + v.substring(2);
+        e.target.value = v;
+      });
+    }
+  });
+</script>
+
+<style>
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spin { animation: spin .8s linear infinite; }
+</style>
+
+</body>
+</html>
